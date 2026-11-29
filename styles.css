@@ -79,3 +79,14 @@
 .reader-response-form .button{margin-top:8px;max-width:100%;white-space:normal}
 .reader-response-form .status{min-height:1.5em;margin:14px 0 0;color:var(--gold);overflow-wrap:anywhere}
 @media(max-width:760px){.reader-engagement{padding:24px 20px;margin:2rem auto}.reader-response-form .button{width:100%;justify-content:center}}
+
+
+/* Floating poetry: cards and full poem reading panels */
+@keyframes jw-poem-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.poem-title-card,.poem-list .poem-card{animation:jw-poem-float 7s ease-in-out infinite;box-shadow:0 14px 36px rgba(0,0,0,.16)}
+.poem-title-card:nth-child(3n+2),.poem-list .poem-card:nth-child(3n+2){animation-delay:-2.4s}
+.poem-title-card:nth-child(3n),.poem-list .poem-card:nth-child(3n){animation-delay:-4.6s}
+.poem-title-card:hover,.poem-title-card:focus-visible{animation-play-state:paused;transform:translateY(-10px) scale(1.01);box-shadow:0 22px 48px rgba(0,0,0,.25)}
+.poem-detail .poem-card{position:relative;animation:jw-poem-float 8s ease-in-out infinite;box-shadow:0 24px 60px rgba(0,0,0,.22);border-color:rgba(185,162,122,.2)}
+.poem-detail .poem-body{position:relative}
+@media(prefers-reduced-motion:reduce){.poem-title-card,.poem-list .poem-card,.poem-detail .poem-card{animation:none!important}.poem-title-card:hover,.poem-title-card:focus-visible{transform:none}}
