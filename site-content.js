@@ -2,7 +2,7 @@
  try{
   const response=await fetch("/api/site-content",{cache:"no-store"});if(!response.ok)return;
   const {content={}}=await response.json();
-  const setText=(selector,key)=>{const el=document.querySelector(selector);if(el&&content[key]){el.textContent=content[key];if(key==="homeHeadline"||key==="aboutHeadline")el.style.whiteSpace="pre-line"}};
+  const setText=(selector,key)=>{const el=document.querySelector(selector);if(el&&content[key]){el.textContent=content[key];if(key.toLowerCase().includes("headline")||key.toLowerCase().includes("heading"))el.style.whiteSpace="pre-line"}};
   if(content.homeTitle){document.title=content.homeTitle;const og=document.querySelector('meta[property="og:title"]');if(og)og.content=content.homeTitle}
   if(content.siteDescription){const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=content.siteDescription;const og=document.querySelector('meta[property="og:description"]');if(og)og.content=content.siteDescription}
   setText(".hero h1","homeHeadline");setText(".hero-copy","homeCopy");
