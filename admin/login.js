@@ -1,0 +1,3 @@
+async function api(url,options={}){const r=await fetch(url,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Unable to sign in.");return d}
+document.getElementById("login-form").addEventListener("submit",async e=>{e.preventDefault();const status=document.getElementById("login-status");status.textContent="Checking…";try{await api("/api/login",{method:"POST",body:JSON.stringify({password:document.getElementById("password").value})});location.href="/admin/dashboard.html"}catch(err){status.textContent=err.message}});
+(async()=>{try{await api("/api/session");location.href="/admin/dashboard.html"}catch(_){}})();
