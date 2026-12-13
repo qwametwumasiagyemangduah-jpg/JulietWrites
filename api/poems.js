@@ -35,7 +35,12 @@ async function saveStore(poems, sha, message) {
   });
   if (!response.ok) {
     const details = await response.json().catch(() => ({}));
-    const failure = new Error(details.message || "GitHub could not save the poem.");
+    const message = response.status === 403
+      ? "Publishing is blocked because the GitHub personal access token lacks permission to write to this repository. Update GITHUB_TOKEN in Vercel with Contents: Read and write access, then redeploy."
+      : response.status === 404
+      ? "GitHub could not find the JulietWrites repository or the token cannot access it. Check the token repository selection."
+      : (details.message || "GitHub could not save the poem.");
+    const failure = new Error(message);
     failure.githubStatus = response.status;
     failure.githubErrors = details.errors || null;
     failure.githubRequestId = response.headers.get("x-github-request-id") || null;
