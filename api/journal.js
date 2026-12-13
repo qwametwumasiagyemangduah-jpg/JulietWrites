@@ -35,7 +35,11 @@ async function saveStore(entries, sha, message) {
   });
   if (!response.ok) {
     const details = await response.json().catch(() => ({}));
-    throw new Error(details.message || "GitHub could not save the journal entry.");
+    throw new Error(response.status === 403
+      ? "Publishing is blocked because the GitHub personal access token lacks permission to write to this repository. Update GITHUB_TOKEN in Vercel with Contents: Read and write access, then redeploy."
+      : response.status === 404
+      ? "GitHub could not find the JulietWrites repository or the token cannot access it. Check the token repository selection."
+      : (details.message || "GitHub could not save the journal entry."));
   }
 }
 function cleanText(value, max) {
