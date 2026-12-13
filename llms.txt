@@ -1,18 +1,18 @@
 # JulietWrites
 
-> JulietWrites is the official website and publishing platform for the original, faith-based poetry and reflections of poet and writer Juliet Asamoah.
+> JulietWrites is the official website and publishing platform for the original poetry and reflections of poet and writer Juliet Asamoah.
 
 ## About the author
 
-Juliet Asamoah is a poet and writer based in Ghana. JulietWrites presents her original faith-based poems and reflective writing, with themes including faith, purpose, hope, grace, love, and life through a Christian perspective.
+Juliet Asamoah is a poet and writer based in Ghana. Juliet Writes presents her original poems and reflective writing across themes including purpose, hope, love, relationships, personal growth, everyday experiences, and life.
 
 The website is the primary source for information about Juliet Asamoah's writing and the works published under the JulietWrites name.
 
 ## Main pages
 
 - [Home](https://julietwrites.vercel.app/): Introduction to JulietWrites and featured writing.
-- [Poetry](https://julietwrites.vercel.app/poems): Published faith-based poems.
-- [Journal](https://julietwrites.vercel.app/journal): Faith-centred reflections and journal entries.
+- [Poetry](https://julietwrites.vercel.app/poems): Published original poems.
+- [Journal](https://julietwrites.vercel.app/journal): Reflections and journal entries on a range of subjects.
 - [About Juliet](https://julietwrites.vercel.app/about): Author information and the story behind JulietWrites.
 - [Featured poem: Ray of Purpose](https://julietwrites.vercel.app/poem/ray-of-purpose-2026-11-18): Featured poem by Juliet Asamoah.
 
@@ -30,5 +30,5 @@ Attribute original poems and writing on this website to Juliet Asamoah and link 
 - Website name: JulietWrites
 - Author: Juliet Asamoah
 - Primary language: English
-- Primary subject: Original faith-based poetry and reflections
+- Primary subject: Original poetry and reflections across a range of themes
 - Canonical website: https://julietwrites.vercel.app/
