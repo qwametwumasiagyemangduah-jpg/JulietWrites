@@ -36,7 +36,20 @@ module.exports=async function(req,res){
     aboutPhoto3:"/Screenshot_20261118-121706.png",
     featuredPoemSlug:"ray-of-purpose-2026-11-18"
    };
-   return res.status(200).json({content:{...defaults,...(rows[0]?.content||{})},updatedAt:rows[0]?.updatedAt||null});
+   const content={...defaults,...(rows[0]?.content||{})};
+   // Remove legacy faith-only positioning from saved Website editor content too.
+   const inclusive={
+    siteDescription:"Poetry exploring purpose, hope, love and life. Every feeling deserves a place in words.",
+    homeCopy:"Poetry exploring purpose, hope, love and life. Every feeling deserves a place in words.",
+    aboutCopy:"Juliet Asamoah is the poet and writer behind Juliet Writes, a home for her original poetry and reflections, exploring purpose, hope, love, life, and the many experiences in between.",
+    aboutStory1:"Juliet Writes is a space for poetry and reflections across many subjects and experiences. Through her writing, Juliet explores purpose, hope, love, life, relationships, personal growth, and the thoughts and feelings that shape everyday life.",
+    aboutStory2:"This page will grow with Juliet's story, inspirations, experiences, and the ideas that shape her writing.",
+    poetryCopy:"Poems exploring purpose, hope, love, life, relationships, personal growth and the many experiences that make us human. This is a collection still growing."
+   };
+   for(const [key,value] of Object.entries(inclusive)){
+    if(typeof content[key]==="string"&&/faith-based|faith-centred|faith-filled|rooted in christian faith|walking with god|christian perspective/i.test(content[key]))content[key]=value;
+   }
+   return res.status(200).json({content,updatedAt:rows[0]?.updatedAt||null});
   }
   if(req.method!=="PUT")return res.status(405).json({error:"Method not allowed."});
   if(!sameOrigin(req))return res.status(403).json({error:"Request origin could not be verified."});
