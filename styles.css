@@ -45,7 +45,7 @@
 /* JulietWrites wordmark: original header lettering with a handwritten Writes and pen flourish */
 .brand-name{display:inline-flex;align-items:baseline;white-space:nowrap;font-family:'Playfair Display',Georgia,serif;font-size:1.48rem;font-weight:400;font-style:normal;letter-spacing:-.055em;color:var(--text);line-height:1}
 .brand .brand-name{font-style:normal}
-.brand .brand-script{font-family:'Playfair Display',Georgia,serif;font-size:1em;font-weight:400;font-style:italic;letter-spacing:-.055em;color:var(--text);margin-left:0;transform:none;display:inline-block}
+.brand .brand-script{font-family:'Playfair Display',Georgia,serif;font-size:1em;font-weight:400;font-style:italic;letter-spacing:-.055em;color:var(--text);margin-left:.18em;transform:none;display:inline-block}
 .brand-dot{color:var(--accent);font-size:.9em;line-height:1;margin-left:1px;align-self:flex-start;transform:translateY(-.16em)}
 .brand-pen{display:none}
 .footer .brand-name{font-size:1.55rem}.footer .brand-script{font-size:1em}
