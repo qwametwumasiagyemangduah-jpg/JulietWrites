@@ -14,7 +14,8 @@
     "@capacitor/core": "^7.4.3",
     "@capacitor/android": "^7.4.3",
     "@capacitor/ios": "^7.4.3",
-    "@capacitor/splash-screen": "^7.0.0"
+    "@capacitor/splash-screen": "^7.0.0",
+    "@vercel/blob": "^1.1.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3"
