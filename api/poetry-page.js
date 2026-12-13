@@ -36,7 +36,7 @@ function dateLabel(value) {
 }
 function descriptionFor(poem) {
   const plain = String(poem.content || "").replace(/\s+/g, " ").trim();
-  return (plain.length > 155 ? plain.slice(0, 152).trimEnd() + "..." : plain) || "Read an original faith-based poem by Juliet Asamoah on JulietWrites.";
+  return (plain.length > 155 ? plain.slice(0, 152).trimEnd() + "..." : plain) || "Read an original poem by Juliet Asamoah on Juliet Writes.";
 }
 function header(active) {
   return '<header class="site-header"><a class="brand" href="/" aria-label="JulietWrites home"><span class="brand-name">Juliet<span class="brand-script">Writes</span><span class="brand-dot">.</span></span></a><button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="nav"><a href="/">Home</a><a class="' + (active === "poems" ? "active" : "") + '" href="/poems">Poetry</a><a href="/journal">Journal</a><a href="/about">About</a></nav></header>';
@@ -116,7 +116,7 @@ module.exports = async function handler(req, res) {
       '<a class="poem-title-card reveal" href="/poem/' + encodeURIComponent(slugFor(poem)) + '" aria-label="Read ' + escapeHtml(poem.title) + '"><div class="featured-meta">POEM ' + String(index + 1).padStart(2, "0") + (poem.createdAt ? ' · ' + escapeHtml(dateLabel(poem.createdAt)) : '') + '</div><h2>' + escapeHtml(poem.title) + '</h2><span class="poem-card-action">Read poem</span></a>'
     ).join("");
     const empty = '<div class="empty-state"><span class="eyebrow">THE FIRST PAGE</span><h2>The words are on their way.</h2><p>Juliet’s poems will be gathered here as they are shared.</p></div>';
-    const body = '<section class="page-hero"><div class="eyebrow">THE COLLECTION</div><h1>Poetry, in all<br><em>its forms.</em></h1><p>Faith-based poems on purpose, hope, grace, love and the everyday experience of walking with God. This is a collection still growing.</p></section><section id="poem-list" class="poem-list ' + (poems.length ? 'poem-grid' : '') + '">' + (poems.length ? cards : empty) + '</section>';
+    const body = '<section class="page-hero"><div class="eyebrow">THE COLLECTION</div><h1>Poetry, in all<br><em>its forms.</em></h1><p>Poems exploring purpose, hope, love, life, relationships, personal growth and the many experiences that make us human. This is a collection still growing.</p></section><section id="poem-list" class="poem-list ' + (poems.length ? 'poem-grid' : '') + '">' + (poems.length ? cards : empty) + '</section>';
     const html = documentHtml({
       title: "Poetry — JulietWrites",
       description: "Explore original poems by Juliet Asamoah, published in the JulietWrites poetry collection.",
