@@ -6,6 +6,8 @@
   if(content.homeTitle){document.title=content.homeTitle;const og=document.querySelector('meta[property="og:title"]');if(og)og.content=content.homeTitle}
   if(content.siteDescription){const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=content.siteDescription;const og=document.querySelector('meta[property="og:description"]');if(og)og.content=content.siteDescription}
   setText(".hero h1","homeHeadline");setText(".hero-copy","homeCopy");
+  if(location.pathname==="/poems"){setText(".page-hero h1","poetryHeadline");setText(".page-hero p","poetryCopy")}
+  if(location.pathname==="/journal"){setText(".page-hero h1","journalHeadline");setText(".page-hero p","journalCopy")}
   if(location.pathname==="/"){
    setText(".writer-intro .intro-text h2","introHeading");const p=document.querySelector(".writer-intro .intro-text p");if(p&&content.introCopy)p.textContent=content.introCopy;
    const img=document.querySelector(".writer-photo");if(img&&content.writerPhoto)img.src=content.writerPhoto;
