@@ -17,7 +17,7 @@ module.exports=async function(req,res){
   const content=req.body&&req.body.content;
   if(!content||typeof content!=="object"||Array.isArray(content))return res.status(400).json({error:"Invalid website settings."});
   const safe={};
-  for(const key of ["homeTitle","siteDescription","homeHeadline","homeCopy","introHeading","introCopy","aboutHeadline","aboutCopy","aboutStoryHeading","aboutStory1","aboutStory2","instagram","tiktok","writerPhoto","aboutPhoto1","aboutPhoto2","aboutPhoto3","featuredPoemSlug"]){
+  for(const key of ["homeTitle","siteDescription","homeHeadline","poetryHeadline","poetryCopy","journalHeadline","journalCopy","homeCopy","introHeading","introCopy","aboutHeadline","aboutCopy","aboutStoryHeading","aboutStory1","aboutStory2","instagram","tiktok","writerPhoto","aboutPhoto1","aboutPhoto2","aboutPhoto3","featuredPoemSlug"]){
    if(typeof content[key]==="string")safe[key]=content[key].trim().slice(0,3000);
   }
   const rows=await sql`INSERT INTO site_content(id,content,updated_at) VALUES(1,${JSON.stringify(safe)}::jsonb,NOW()) ON CONFLICT(id) DO UPDATE SET content=EXCLUDED.content,updated_at=NOW() RETURNING content,updated_at AS "updatedAt"`;
