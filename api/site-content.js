@@ -10,7 +10,34 @@ module.exports=async function(req,res){
  res.setHeader("Cache-Control","no-store");
  try{
   const sql=db(); await ensure(sql);
-  if(req.method==="GET"){const rows=await sql`SELECT content,updated_at AS "updatedAt" FROM site_content WHERE id=1`;return res.status(200).json({content:rows[0]?.content||{},updatedAt:rows[0]?.updatedAt||null});}
+  if(req.method==="GET"){
+   const rows=await sql`SELECT content,updated_at AS "updatedAt" FROM site_content WHERE id=1`;
+   const defaults={
+    homeTitle:"JulietWrites — Every feeling deserves a place in words",
+    siteDescription:"Original faith-based poetry rooted in Christian faith, exploring purpose, hope, grace, love and life. Every feeling deserves a place in words.",
+    homeHeadline:"Some things are\\nbetter written.",
+    homeCopy:"Faith-based poetry rooted in Christian faith, exploring purpose, hope, grace, love and life. Every feeling deserves a place in words.",
+    introHeading:"Every feeling deserves\\na place in words.",
+    introCopy:"Welcome to JulietWrites—a quiet corner for poems, reflections, and everything in between. Come as you are. Stay for a line that feels like it was written for you.",
+    aboutHeadline:"Meet\\nJuliet.",
+    aboutCopy:"Juliet Asamoah is the poet and writer behind JulietWrites, a home for her original faith-based poetry and reflections, shaped by Christian faith and themes of purpose, hope, grace, love, and life.",
+    aboutStoryHeading:"A voice still\\nbecoming.",
+    aboutStory1:"JulietWrites is a dedicated space for faith-based poetry and reflections. Through her writing, Juliet explores faith, purpose, hope, grace, love, and the everyday experience of walking with God.",
+    aboutStory2:"This page will grow with Juliet's story, inspirations, and the faith that shapes her writing.",
+    poetryHeadline:"Poetry, in all\\nits forms.",
+    poetryCopy:"Faith-based poems on purpose, hope, grace, love and the everyday experience of walking with God. This is a collection still growing.",
+    journalHeadline:"Thoughts beyond\\nthe poem.",
+    journalCopy:"Fragments, reflections, observations, and little things worth holding onto. A journal for words that don't need to become poetry.",
+    instagram:"https://www.instagram.com/juliet.writes0/",
+    tiktok:"https://www.tiktok.com/@juliet.writes0",
+    writerPhoto:"/IMG-20261118-WA0045.jpg",
+    aboutPhoto1:"/Screenshot_20261118-121648.png",
+    aboutPhoto2:"/IMG-20261119-WA0006.jpg",
+    aboutPhoto3:"/Screenshot_20261118-121706.png",
+    featuredPoemSlug:"ray-of-purpose-2026-11-18"
+   };
+   return res.status(200).json({content:{...defaults,...(rows[0]?.content||{})},updatedAt:rows[0]?.updatedAt||null});
+  }
   if(req.method!=="PUT")return res.status(405).json({error:"Method not allowed."});
   if(!sameOrigin(req))return res.status(403).json({error:"Request origin could not be verified."});
   if(!hasSession(req))return res.status(401).json({error:"Please sign in."});
