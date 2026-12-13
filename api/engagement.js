@@ -3,8 +3,9 @@ const crypto = require("crypto");
 const { hasSession, sameOrigin } = require("../lib/auth");
 
 const sql = () => {
-  if (!process.env.DATABASE_URL) throw new Error("The Neon database is not configured for this environment.");
-  return neon(process.env.DATABASE_URL);
+  const connection = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_URL_NON_POOLING;
+  if (!connection) throw new Error("The Neon database is not configured for this environment.");
+  return neon(connection);
 };
 let schemaReady;
 async function ensureSchema(db) {
