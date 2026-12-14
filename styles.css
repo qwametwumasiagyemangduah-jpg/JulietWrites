@@ -90,3 +90,35 @@
 .poem-detail .poem-card{position:relative;animation:jw-poem-float 8s ease-in-out infinite;box-shadow:0 24px 60px rgba(0,0,0,.22);border-color:rgba(185,162,122,.2)}
 .poem-detail .poem-body{position:relative}
 @media(prefers-reduced-motion:reduce){.poem-title-card,.poem-list .poem-card,.poem-detail .poem-card{animation:none!important}.poem-title-card:hover,.poem-title-card:focus-visible{transform:none}}
+
+
+/* Editorial motion system — subtle, responsive and accessible */
+@keyframes jw-soft-enter{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes jw-glow-drift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-24px,18px,0) scale(1.07)}}
+@keyframes jw-line-grow{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+.jw-reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--jw-delay,0ms);will-change:opacity,transform}
+.jw-reveal.jw-visible{opacity:1;transform:translateY(0);will-change:auto}
+.jw-reveal-left{transform:translateX(-28px);opacity:0}
+.jw-reveal-left.jw-visible{transform:translateX(0);opacity:1}
+.hero-glow{animation:jw-glow-drift 16s ease-in-out infinite}
+.site-header{transition:background .35s ease,border-color .35s ease,box-shadow .35s ease}
+.site-header.jw-scrolled{background:rgba(17,16,15,.97);box-shadow:0 10px 35px rgba(0,0,0,.18);border-bottom-color:rgba(185,162,122,.22)}
+.nav a{position:relative}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+.nav a:hover::after,.nav a.active::after{transform:scaleX(1)}
+.button{transition:transform .3s ease,background .3s ease,border-color .3s ease,box-shadow .3s ease}
+.button:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.featured-card{transition:border-color .4s ease,box-shadow .4s ease}
+.featured-card:hover{border-color:rgba(185,162,122,.48);box-shadow:0 24px 65px rgba(0,0,0,.2)}
+.writer-photo{transition:filter .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.writer-photo-wrap{overflow:hidden}
+.writer-photo-wrap:hover .writer-photo{filter:saturate(1);transform:scale(1.035)}
+.portrait-grid figure{overflow:hidden}
+.portrait-grid img{transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .6s ease}
+.portrait-grid figure:hover img{transform:scale(1.045);filter:saturate(1.08)}
+.discover-card{transition:transform .35s ease,border-color .35s ease,background .35s ease,box-shadow .35s ease}
+.discover-card:hover{transform:translateY(-8px);background:#1c1917;box-shadow:0 18px 42px rgba(0,0,0,.18)}
+.text-link{transition:color .25s ease,gap .25s ease}
+.text-link:hover{gap:27px;color:var(--gold)}
+.closing-star{display:inline-block;animation:jw-glow-drift 7s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-glow,.closing-star{animation:none!important}.jw-reveal,.jw-reveal-left{opacity:1!important;transform:none!important;transition:none!important}.site-header,.nav a::after,.button,.writer-photo,.portrait-grid img,.discover-card,.text-link{transition:none!important}}
