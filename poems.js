@@ -56,6 +56,9 @@
       let page = 1;
       function decorate() {
         doc.setFillColor(250, 247, 241); doc.rect(0, 0, pageW, pageH, "F");
+        // Large, low-contrast wordmark watermark sits behind the poem on every page.
+        doc.setTextColor(239, 231, 216); doc.setFont("times", "italic"); doc.setFontSize(43);
+        doc.text("Juliet Writes", pageW / 2, pageH / 2, { align: "center", angle: -32 });
         doc.setDrawColor(...gold); doc.setLineWidth(.55); doc.rect(10, 10, pageW - 20, pageH - 20);
         doc.setLineWidth(.2); doc.rect(13, 13, pageW - 26, pageH - 26);
         doc.setTextColor(...muted); doc.setFont("times", "italic"); doc.setFontSize(10);
