@@ -1,0 +1,43 @@
+/* Juliet Writes — refined editorial motion */
+:root{--jw-motion-ease:cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:no-preference){
+html{scroll-behavior:smooth}
+.site-header{transition:background .35s ease,box-shadow .35s ease,border-color .35s ease}
+.site-header.jw-scrolled{background:rgba(17,16,15,.97);box-shadow:0 12px 35px rgba(0,0,0,.18);border-color:rgba(185,162,122,.2)}
+.brand,.nav a,.footer-social a{transition:color .3s ease,opacity .3s ease,transform .3s ease}
+.brand:hover{transform:translateY(-1px)}
+.nav a{position:relative}
+.nav a:after{content:"";position:absolute;left:0;right:100%;bottom:-8px;height:1px;background:var(--gold);transition:right .35s var(--jw-motion-ease)}
+.nav a:hover:after,.nav a.active:after{right:0}
+.hero .eyebrow{animation:jwFadeUp .7s .05s both}
+.hero h1{animation:jwFadeUp .9s .15s both}
+.hero-copy{animation:jwFadeUp .85s .28s both}
+.hero .button{animation:jwFadeUp .8s .4s both}
+.hero-note{animation:jwFadeIn 1s .65s both}
+.hero-glow{animation:jwGlow 9s ease-in-out infinite alternate}
+.hero h1 em{display:inline-block;animation:jwWordIn 1s .35s both}
+.jw-reveal{opacity:0;transform:translateY(26px);transition:opacity .8s var(--jw-motion-ease),transform .8s var(--jw-motion-ease);transition-delay:var(--jw-delay,0ms);will-change:opacity,transform}
+.jw-reveal.jw-visible{opacity:1;transform:translateY(0);will-change:auto}
+.section-label{transition:letter-spacing .45s ease,color .45s ease}
+.jw-visible>.section-label,.jw-visible .section-label{letter-spacing:.23em;color:#d0b98f}
+.writer-photo-wrap,.writer-photo{transition:transform .8s var(--jw-motion-ease),filter .8s ease}
+.writer-photo-wrap:hover{transform:translateY(-5px)}
+.writer-photo:hover{filter:saturate(1);transform:scale(1.015)}
+.featured-card,.poem-card,.poem-title-card,.journal-card,.discover-card{transition:transform .45s var(--jw-motion-ease),border-color .4s ease,box-shadow .45s ease,background .4s ease}
+.featured-card:hover,.poem-card:hover{border-color:rgba(185,162,122,.38);box-shadow:0 20px 55px rgba(0,0,0,.16)}
+.discover-card:hover,.poem-title-card:hover,.journal-card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.17)}
+.button{transition:transform .3s var(--jw-motion-ease),background .3s ease,border-color .3s ease,box-shadow .3s ease}
+.button:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.text-link{transition:gap .3s ease,color .3s ease}
+.text-link:hover{gap:27px;color:#e3d2b7}
+.text-link span{transition:transform .3s ease}
+.text-link:hover span{transform:translateX(4px)}
+.closing-star{display:inline-block;animation:jwRotate 18s linear infinite}
+.footer-social a:hover{color:var(--gold);transform:translateY(-2px)}
+}
+@keyframes jwFadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes jwFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes jwWordIn{from{opacity:0;transform:translateY(14px) skewY(2deg)}to{opacity:1;transform:translateY(0) skewY(0)}}
+@keyframes jwGlow{from{transform:translate3d(0,0,0) scale(.96);opacity:.65}to{transform:translate3d(-28px,18px,0) scale(1.08);opacity:1}}
+@keyframes jwRotate{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
