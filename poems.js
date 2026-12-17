@@ -67,6 +67,9 @@
         doc.setFont("times", "normal"); doc.setFontSize(8);
         doc.text("JulietWrites · Poetry Collection", pageW / 2, 285, { align: "center" });
         doc.text(String(page), pageW / 2, 290, { align: "center" });
+        // Small JW monogram in the lower-right corner of every PDF page.
+        doc.setTextColor(185, 162, 122); doc.setFont("times", "bolditalic"); doc.setFontSize(13);
+        doc.text("JW", pageW - 19, 278, { align: "right" });
       }
       decorate();
       let y = 55;
