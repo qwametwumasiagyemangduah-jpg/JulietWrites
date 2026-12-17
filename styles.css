@@ -122,3 +122,9 @@
 .text-link:hover{gap:27px;color:var(--gold)}
 .closing-star{display:inline-block;animation:jw-glow-drift 7s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-glow,.closing-star{animation:none!important}.jw-reveal,.jw-reveal-left{opacity:1!important;transform:none!important;transition:none!important}.site-header,.nav a::after,.button,.writer-photo,.portrait-grid img,.discover-card,.text-link{transition:none!important}}
+
+/* Juliet Writes watermark behind every full poem */
+.poem-detail .poem-card{isolation:isolate;overflow:hidden}
+.poem-detail .poem-card::before{content:"Juliet Writes";position:absolute;z-index:0;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-28deg);font-family:'Playfair Display',Georgia,serif;font-size:clamp(3.5rem,12vw,8rem);font-weight:400;font-style:italic;letter-spacing:-.055em;white-space:nowrap;color:rgba(185,162,122,.075);pointer-events:none;user-select:none}
+.poem-detail .poem-card>*{position:relative;z-index:1}
+@media(max-width:600px){.poem-detail .poem-card::before{font-size:clamp(3rem,14vw,5.5rem)}}
