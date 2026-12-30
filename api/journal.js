@@ -89,6 +89,8 @@ module.exports = async function handler(req,res) {
         try{await del(removedAudio[0].blob_url)}catch(e){console.error("journal audio blob cleanup",e)}
         return res.status(200).json({ok:true});
       }
+      const attachedAudio=await db`DELETE FROM journal_audio WHERE journal_id=${id} RETURNING blob_url`;
+      for(const audio of attachedAudio){try{await del(audio.blob_url)}catch(e){console.error("journal audio cleanup",e)}}
       const removed=await db`DELETE FROM journal_entries WHERE id=${id} RETURNING id`;
       if(!removed.length) return res.status(404).json({error:"That journal entry could not be found."});
       return res.status(200).json({ok:true});
