@@ -284,3 +284,43 @@ a:focus-visible,button:focus-visible{outline:2px solid #e6bd78;outline-offset:4p
 @media(prefers-reduced-motion:reduce){
   .featured-card,.discover-card,.poem-title-card,.journal-card{transition:none!important}
 }
+
+/* Reader toolkit */
+.jw-library-tools{max-width:1100px;margin:0 auto 28px;padding:24px;border:1px solid rgba(212,157,196,.25);background:linear-gradient(125deg,rgba(118,85,143,.13),rgba(212,126,157,.08));}
+.jw-search-wrap{display:flex;flex-direction:column;gap:8px}.jw-search-wrap label{font-size:.75rem;letter-spacing:.08em;color:var(--gold)}
+.jw-search-wrap input{width:100%;padding:13px 15px;background:rgba(23,18,29,.75);border:1px solid rgba(212,157,196,.3);color:var(--text);font:inherit;outline:none}
+.jw-search-wrap input:focus{border-color:#dca0bd;box-shadow:0 0 0 3px rgba(212,126,157,.12)}
+.jw-filter-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.jw-filter,.jw-tool-button{border:1px solid rgba(212,157,196,.3);background:rgba(255,255,255,.025);color:var(--text);padding:9px 13px;font:inherit;font-size:.75rem;cursor:pointer;transition:all .2s}
+.jw-filter:hover,.jw-tool-button:hover,.jw-filter.is-active,.jw-tool-button.is-active{border-color:#e6bd78;background:rgba(212,126,157,.13)}
+.jw-library-status{font-size:.75rem;color:var(--muted);margin-top:13px;min-height:1.2em}
+.poem-title-card{position:relative;padding-bottom:62px}
+.jw-save-card{position:absolute;left:clamp(25px,4vw,42px);bottom:20px;border:1px solid rgba(212,157,196,.32);background:rgba(23,18,29,.7);color:#e8b4ca;padding:7px 11px;font:inherit;font-size:.72rem;cursor:pointer;z-index:3}
+.jw-save-card.is-saved{color:#f0c98a;border-color:#e6bd78}
+.jw-recent-strip{max-width:1100px;margin:0 auto 25px;padding:20px 24px;border-left:2px solid #d47e9d;background:rgba(118,85,143,.08)}
+.jw-recent-strip .section-label{margin:0 0 7px}.jw-recent-strip h2,.jw-home-library h2{font:400 1.8rem var(--serif);margin:0 0 14px}
+.jw-recent-links,.jw-home-library-links{display:flex;gap:12px;flex-wrap:wrap}
+.jw-recent-links a,.jw-home-library-links a{font-size:.8rem;color:#e8b4ca;border-bottom:1px solid rgba(230,189,120,.45);padding-bottom:4px}
+.jw-reader-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px;padding:14px 0;border-bottom:1px solid rgba(212,157,196,.22)}
+.jw-tool-button.is-saved{color:#f0c98a;border-color:#e6bd78}
+.jw-reading-progress{position:fixed;z-index:1000;top:0;left:0;width:100%;height:3px;background:transparent;pointer-events:none}
+.jw-reading-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#76558f,#a56c9d,#d47e9d,#e6bd78)}
+.jw-reader-notice{position:fixed;z-index:1100;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#302338;color:#fff1f6;border:1px solid rgba(230,189,120,.45);padding:12px 18px;max-width:min(90vw,440px);font-size:.82rem;box-shadow:0 12px 35px rgba(0,0,0,.28);transition:opacity .2s,transform .2s}
+.jw-reader-notice.show{opacity:1;transform:translate(-50%,0)}
+.jw-reading-mode{background:#100e14!important}
+.jw-reading-mode .site-header,.jw-reading-mode .footer,.jw-reading-mode .page-hero{display:none!important}
+.jw-reading-mode .poem-detail{max-width:850px;padding-top:7vh}
+.jw-reading-mode .poem-detail .poem-card{background:#191520;border-color:rgba(230,189,120,.25)}
+.jw-reading-mode .poem-detail .poem-body{line-height:2.25}
+.jw-home-library{background:linear-gradient(120deg,rgba(118,85,143,.1),rgba(212,126,157,.07));border-top:1px solid rgba(212,157,196,.14);border-bottom:1px solid rgba(212,157,196,.14)}
+.jw-home-library h2{font-size:clamp(2rem,4vw,3.2rem);line-height:1.15}
+.jw-home-library h2 em{background:var(--jw-blend);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ .jw-library-tools{margin:0 6% 20px;padding:18px}
+ .jw-recent-strip{margin:0 6% 20px;padding:18px}
+ .jw-reader-toolbar{gap:7px}.jw-tool-button{padding:9px 10px;font-size:.7rem}
+ .jw-save-card{left:25px;bottom:17px}
+ .jw-home-library{padding:65px 6%}
+}
+@media(prefers-reduced-motion:reduce){.jw-reader-notice{transition:none}}
