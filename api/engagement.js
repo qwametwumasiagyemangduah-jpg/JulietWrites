@@ -63,11 +63,13 @@ module.exports = async function handler(req, res) {
       }
       const poemId = clean(req.query && req.query.poemId, 120);
       if (!poemId) return res.status(400).json({error:"A poem identifier is required."});
-      const [likeRows, responses] = await Promise.all([
+      const visitor = visitorHash(req);
+      const [likeRows, responses, visitorLike] = await Promise.all([
         db`SELECT COUNT(*)::int AS count FROM poem_likes WHERE poem_id=${poemId}`,
-        db`SELECT id, display_name AS "displayName", reflection, created_at AS "createdAt" FROM reader_responses WHERE poem_id=${poemId} AND status='approved' ORDER BY created_at DESC LIMIT 50`
+        db`SELECT id, display_name AS "displayName", reflection, created_at AS "createdAt" FROM reader_responses WHERE poem_id=${poemId} AND status='approved' ORDER BY created_at DESC LIMIT 50`,
+        db`SELECT EXISTS(SELECT 1 FROM poem_likes WHERE poem_id=${poemId} AND visitor_hash=${visitor}) AS liked`
       ]);
-      return res.status(200).json({likes:likeRows[0].count,responses});
+      return res.status(200).json({likes:likeRows[0].count,responses,liked:visitorLike[0].liked});
     }
     if (req.method === "POST") {
       if (!sameOrigin(req)) return res.status(403).json({error:"Request origin could not be verified."});
