@@ -238,70 +238,48 @@ a:focus-visible,button:focus-visible{outline:2px solid #e6bd78;outline-offset:4p
 }
 
 
-/* Spectrum blend — colours flow through the site like a pH scale */
+/* Blended original palette — plum, lavender, blush and warm gold */
 :root{
-  --jw-spectrum:linear-gradient(90deg,
-    #e45b70 0%,
-    #ed8a55 16%,
-    #e9c36d 32%,
-    #9fbd78 48%,
-    #62b7ad 64%,
-    #6e9fd0 80%,
-    #a17bc4 100%);
-  --jw-spectrum-soft:linear-gradient(125deg,
-    rgba(228,91,112,.15),
-    rgba(237,138,85,.13),
-    rgba(233,195,109,.12),
-    rgba(159,189,120,.12),
-    rgba(98,183,173,.13),
-    rgba(110,159,208,.14),
-    rgba(161,123,196,.16));
+  --jw-blend:linear-gradient(115deg,#76558f 0%,#a56c9d 34%,#d47e9d 68%,#e6bd78 100%);
+  --jw-blend-soft:linear-gradient(125deg,rgba(118,85,143,.17),rgba(165,108,157,.15),rgba(212,126,157,.13),rgba(230,189,120,.10));
 }
-/* A continuous spectrum line ties the header and page sections together. */
 .site-header{position:relative}
 .site-header::after{
   content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
-  background:var(--jw-spectrum);opacity:.9;pointer-events:none
+  background:var(--jw-blend);opacity:.8;pointer-events:none
 }
 .section-label::before,.eyebrow::before{
   content:"";display:inline-block;width:25px;height:3px;margin:0 10px 3px 0;
-  border-radius:4px;background:var(--jw-spectrum);vertical-align:middle
+  border-radius:4px;background:var(--jw-blend);vertical-align:middle
 }
-/* Keep the plum foundation; let the spectrum appear as light and colour, not noise. */
 .featured-card,.discover-card,.poem-title-card,.journal-card,.reader-engagement,.empty-state{
-  background-image:var(--jw-spectrum-soft),linear-gradient(145deg,rgba(255,255,255,.035),rgba(39,29,44,.88));
-  border-top:2px solid transparent;
-  border-image:var(--jw-spectrum) 1;
+  background-image:var(--jw-blend-soft),linear-gradient(145deg,rgba(255,255,255,.035),rgba(39,29,44,.88));
+  border-color:rgba(212,157,196,.25)
 }
 .discover-card:nth-child(2),.poem-title-card:nth-child(4n+2),.journal-card:nth-child(4n+2){
-  background-image:linear-gradient(125deg,rgba(98,183,173,.18),rgba(110,159,208,.08)),linear-gradient(145deg,rgba(255,255,255,.025),rgba(39,29,44,.9));
+  background-image:linear-gradient(125deg,rgba(118,85,143,.18),rgba(212,126,157,.09)),linear-gradient(145deg,rgba(255,255,255,.025),rgba(39,29,44,.9))
 }
 .discover-card:nth-child(3),.poem-title-card:nth-child(4n+3),.journal-card:nth-child(4n+3){
-  background-image:linear-gradient(125deg,rgba(237,138,85,.16),rgba(233,195,109,.08)),linear-gradient(145deg,rgba(255,255,255,.025),rgba(39,29,44,.9));
-}
-.discover-card:nth-child(4n),.poem-title-card:nth-child(4n),.journal-card:nth-child(4n){
-  background-image:linear-gradient(125deg,rgba(161,123,196,.18),rgba(228,91,112,.08)),linear-gradient(145deg,rgba(255,255,255,.025),rgba(39,29,44,.9));
+  background-image:linear-gradient(125deg,rgba(212,126,157,.17),rgba(230,189,120,.08)),linear-gradient(145deg,rgba(255,255,255,.025),rgba(39,29,44,.9))
 }
 .featured-card:hover,.discover-card:hover,.poem-title-card:hover,.journal-card:hover{
-  box-shadow:0 18px 46px rgba(121,91,157,.16),0 8px 26px rgba(228,91,112,.08);
+  box-shadow:0 18px 46px rgba(121,91,157,.15),0 8px 26px rgba(212,126,157,.08)
 }
 .hero h1 em,.page-hero h1 em,.intro h2 em,.discover h2 em,.closing em{
-  background:var(--jw-spectrum);background-clip:text;-webkit-background-clip:text;
+  background:var(--jw-blend);background-clip:text;-webkit-background-clip:text;
   color:transparent;-webkit-text-fill-color:transparent
 }
 .button-solid{
-  background:var(--jw-spectrum);border:0;color:#241827;
+  background:var(--jw-blend);border:0;color:#241827;
   box-shadow:0 8px 24px rgba(161,123,196,.16)
 }
-.button-solid:hover{filter:saturate(1.12) brightness(1.06)}
+.button-solid:hover{filter:saturate(1.08) brightness(1.04)}
 .footer{position:relative}
 .footer::before{
   content:"";position:absolute;top:0;left:0;right:0;height:2px;
-  background:var(--jw-spectrum);opacity:.85
+  background:var(--jw-blend);opacity:.8
 }
-.footer-social .social-icon:nth-of-type(1){color:#e45b70}
-.footer-social .social-icon:nth-of-type(2){color:#62b7ad}
-.footer-social .social-icon:nth-of-type(3){color:#a17bc4}
+.footer-social .social-icon{color:#dca0bd}
 .footer-social .social-icon:hover{color:#fff}
 @media(prefers-reduced-motion:reduce){
   .featured-card,.discover-card,.poem-title-card,.journal-card{transition:none!important}
