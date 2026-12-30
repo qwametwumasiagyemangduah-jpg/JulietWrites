@@ -366,3 +366,33 @@ a:focus-visible,button:focus-visible{outline:2px solid #e6bd78;outline-offset:4p
 .journal-detail::before{display:none!important;}
 .journal-detail .reader-engagement{background:linear-gradient(145deg,#2a2032,#211827);border:1px solid rgba(212,157,196,.24);}
 @media(max-width:760px){.journal-detail{margin:0 6%;padding:10px 0;}}
+
+
+/* Match individual poem pages to the restored open journal reading layout.
+   Keep all poem reader tools and engagement features intact. */
+.poem-detail{max-width:820px;margin:0 auto;padding:30px 0;}
+.poem-detail .poem-card{
+  max-width:none!important;
+  margin:0 auto!important;
+  padding:30px 0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  animation:none!important;
+}
+.poem-detail .poem-card::before{display:none!important;}
+.poem-detail .poem-card h2{margin:18px 0 30px;}
+.poem-detail .poem-body{max-width:100%;line-height:2.1;}
+.poem-detail .reader-engagement{
+  margin:2.5rem 0;
+  background:linear-gradient(145deg,#2a2032,#211827);
+  border:1px solid rgba(212,157,196,.24);
+}
+@media(max-width:760px){
+  .poem-detail{margin:0 6%;padding:10px 0;}
+  .poem-detail .poem-card{padding:10px 0!important;}
+  .poem-detail .poem-card h2{font-size:2.15rem;margin:16px 0 24px;}
+  .poem-detail .poem-body{font-size:1rem;line-height:1.9;}
+  .poem-detail .reader-engagement{margin:2rem 0;}
+}
