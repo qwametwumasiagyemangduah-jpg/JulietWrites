@@ -4,7 +4,7 @@
  let poem;try{poem=JSON.parse(dataEl.textContent||"{}")}catch(_){return}
  const card=document.querySelector(".poem-detail .poem-card");
  if(!card||!poem.id)return;
- fetch("/api/poem-audio?poemId="+encodeURIComponent(poem.id),{credentials:"same-origin"})
+ fetch("/api/poems?audioFor="+encodeURIComponent(poem.id),{credentials:"same-origin"})
   .then(r=>r.ok?r.json():null).then(data=>{
    if(!data||!data.audio||!data.audio.url)return;
    const section=document.createElement("section");section.className="jw-poem-audio";
