@@ -355,3 +355,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #e6bd78;outline-offset:4p
 .journal-detail .jw-reader-toolbar{margin-top:24px}
 .journal-detail .jw-reader-toolbar .jw-tool-button{border-radius:2px}
 @media(max-width:760px){.journal-detail{margin:0 5%;padding:24px 19px}.journal-detail-title{font-size:2.15rem}.journal-detail-body{line-height:1.85}.journal-card .jw-save-card{left:18px;bottom:16px}}
+
+.jw-reading-mode .journal-detail-body{line-height:2.25}
+.journal-detail .jw-poem-audio audio{width:100%;max-width:560px}
+.journal-detail .reader-response-form textarea{min-height:130px}
