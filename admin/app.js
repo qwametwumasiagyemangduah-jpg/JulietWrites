@@ -2,16 +2,16 @@ const root=document.getElementById("admin-root"), page=root.dataset.page;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(url,options={}){const r=await fetch(url,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Something went wrong.");return d}
-const links=[["dashboard","Overview"],["poems","Poetry"],["journal","Journal"],["media","Media library"],["website","Website editor"],["readers","Readers"]];
-const titles={dashboard:"Overview",poems:"Poetry",journal:"Journal",media:"Media library",website:"Website editor",readers:"Readers"};
+const links=[["dashboard","Overview"],["poems","Poetry"],["audio","Audio readings"],["journal","Journal"],["media","Media library"],["website","Website editor"],["readers","Readers"]];
+const titles={dashboard:"Overview",poems:"Poetry",audio:"Audio readings",journal:"Journal",media:"Media library",website:"Website editor",readers:"Readers"};
 function shell(){root.innerHTML=`<div class="layout"><aside class="sidebar"><a class="admin-brand" href="/admin/dashboard.html">Juliet <span>Writes.</span></a><p class="side-label">MANAGE YOUR WEBSITE</p><nav class="side-nav">${links.map(([id,label])=>`<a class="${page===id?"active":""}" href="/admin/${id}.html">${label}</a>`).join("")}</nav><div class="side-bottom"><a href="/" target="_blank" rel="noopener">View live website ↗</a><button id="logout" class="secondary">Log out</button></div></aside><main class="main-area"><header class="topbar"><h2>${titles[page]}</h2><span class="user-pill">Owner dashboard</span></header><div id="page-content"></div></main></div>`;
  $("logout").addEventListener("click",async()=>{try{await api("/api/logout",{method:"POST",body:"{}"})}finally{location.href="/admin.html"}});
 }
 function status(msg,error=false){const el=$("status");if(el){el.textContent=msg;el.classList.toggle("error",error)}}
 function pageIntro(title,desc){return `<div class="page-intro"><p class="eyebrow">JULIET WRITES OWNER SPACE</p><h1>${title}</h1><p class="muted">${desc}</p></div>`}
 async function dashboard(){
- const [poems,journal,eng,media]=await Promise.all([api("/api/poems?manage=1"),api("/api/journal?manage=1"),api("/api/engagement?manage=1"),api("/api/media")]);
- $("page-content").innerHTML=pageIntro("A home for everything.","Manage Juliet's writing, photographs, website pages and readers from one place.")+`<div class="grid"><div class="card"><p>Published poems</p><div class="metric">${poems.poems.length}</div><a href="/admin/poems.html">Manage poetry →</a></div><div class="card"><p>Journal entries</p><div class="metric">${journal.entries.length}</div><a href="/admin/journal.html">Manage journal →</a></div><div class="card"><p>Reader likes</p><div class="metric">${eng.summary.likes}</div><p>${eng.summary.pending} reflections awaiting review</p></div><div class="card"><p>Media files</p><div class="metric">${media.blobs.length}</div><a href="/admin/media.html">Open media library →</a></div><div class="card"><p>Website content</p><div class="metric">Edit</div><a href="/admin/website.html">Update pages and images →</a></div><div class="card"><p>Reader community</p><div class="metric">${eng.summary.approved}</div><a href="/admin/readers.html">Moderate reflections →</a></div></div><div class="notice">Changes to poems and journal entries publish through the live database. Website text and image assignments are saved separately and appear on the public pages.</div>`;
+ const [poems,journal,eng,media,audio]=await Promise.all([api("/api/poems?manage=1"),api("/api/journal?manage=1"),api("/api/engagement?manage=1"),api("/api/media"),api("/api/poem-audio?manage=1")]);
+ $("page-content").innerHTML=pageIntro("A home for everything.","Manage Juliet's writing, photographs, website pages and readers from one place.")+`<div class="grid"><div class="card"><p>Published poems</p><div class="metric">${poems.poems.length}</div><a href="/admin/poems.html">Manage poetry →</a></div><div class="card"><p>Audio readings</p><div class="metric">${audio.audios.length}</div><a href="/admin/audio.html">Upload and manage readings →</a></div><div class="card"><p>Journal entries</p><div class="metric">${journal.entries.length}</div><a href="/admin/journal.html">Manage journal →</a></div><div class="card"><p>Reader likes</p><div class="metric">${eng.summary.likes}</div><p>${eng.summary.pending} reflections awaiting review</p></div><div class="card"><p>Media files</p><div class="metric">${media.blobs.length}</div><a href="/admin/media.html">Open media library →</a></div><div class="card"><p>Website content</p><div class="metric">Edit</div><a href="/admin/website.html">Update pages and images →</a></div><div class="card"><p>Reader community</p><div class="metric">${eng.summary.approved}</div><a href="/admin/readers.html">Moderate reflections →</a></div></div><div class="notice">Changes to poems and journal entries publish through the live database. Website text and image assignments are saved separately and appear on the public pages.</div>`;
 }
 function itemRow(title,sub,buttons){return `<div class="row"><div><h3>${esc(title)}</h3><small>${esc(sub)}</small></div><div class="row-actions">${buttons}</div></div>`}
 async function writing(kind){
@@ -43,10 +43,48 @@ async function media(){
  $("upload-form").onsubmit=async e=>{e.preventDefault();const files=[...$("media-files").files];if(!files.length)return;status("Uploading "+files.length+" image(s)…");try{const {upload}=await import("https://esm.sh/@vercel/blob@1.1.1/client");for(const file of files){if(file.size>8*1024*1024)throw new Error(file.name+" is larger than 8 MB.");await upload("julietwrites/"+file.name,file,{access:"public",handleUploadUrl:"/api/media-upload"})}status("Upload complete.");$("upload-form").reset();await load()}catch(e){status(e.message,true)}};
  await load();
 }
+
+async function audio(){
+ $("page-content").innerHTML=pageIntro("Let the poems be heard.","Upload Juliet's own voice reading a poem. Each recording will appear on that poem's public page with a simple audio player.")+
+ '<section class="form-card"><h2 class="section-title">Add an audio reading</h2><form id="audio-form">'+
+ '<label class="field"><span>Choose a published poem</span><select id="audio-poem" required><option value="">Loading poems…</option></select></label>'+
+ '<label class="field"><span>Audio recording · MP3, M4A, WAV, OGG, WebM or AAC · 25 MB max</span><input id="audio-file" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/x-wav,audio/ogg,audio/webm,audio/x-m4a,.mp3,.m4a,.wav,.ogg,.webm,.aac" required></label>'+
+ '<div class="notice">Tip: record in a quiet room, speak naturally and leave a little silence at the beginning and end. The recording will be public on the selected poem page.</div>'+
+ '<div class="actions"><button class="primary" type="submit">Upload and publish reading ↗</button></div><p id="status" class="status" role="status" aria-live="polite"></p></form></section>'+
+ '<section class="form-card"><h2 class="section-title">Published audio readings</h2><div id="audio-list" class="hint">Loading…</div></section>';
+ const select=$("audio-poem"),form=$("audio-form"),holder=$("audio-list");
+ const poemData=await api("/api/poems?manage=1");
+ select.innerHTML='<option value="">Choose a poem…</option>'+poemData.poems.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
+ const audioData=await api("/api/poem-audio?manage=1");
+ function render(){
+  const rows=audioData.audios;
+  holder.innerHTML=rows.length?rows.map(x=>'<article class="jw-admin-audio-row"><div><h3>'+esc(x.poemTitle||"Published poem")+'</h3><small>'+esc(x.pathname)+' · '+(Number(x.size)/1024/1024).toFixed(1)+' MB</small><audio controls preload="none" src="'+esc(x.url)+'"></audio></div><div class="row-actions"><button class="delete" data-remove-audio="'+esc(x.id)+'">Remove</button></div></article>').join(""):'<p class="hint">No audio readings have been uploaded yet.</p>';
+  holder.querySelectorAll("[data-remove-audio]").forEach(b=>b.onclick=async()=>{if(!confirm("Remove this audio reading from the poem?"))return;try{await api("/api/poem-audio",{method:"DELETE",body:JSON.stringify({id:b.dataset.removeAudio})});const i=audioData.audios.findIndex(x=>x.id===b.dataset.removeAudio);if(i>=0)audioData.audios.splice(i,1);render();status("Audio reading removed.")}catch(e){status(e.message,true)}});
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();const poemId=select.value,file=$("audio-file").files[0];if(!poemId||!file)return;
+  if(file.size>25*1024*1024){status("Choose an audio file smaller than 25 MB.",true);return}
+  if(!/^audio\//i.test(file.type)){status("Choose a supported audio recording.",true);return}
+  status("Uploading audio…");
+  try{
+   const {upload}=await import("https://esm.sh/@vercel/blob@1.1.1/client");
+   const blob=await upload("julietwrites-audio/"+file.name,file,{access:"public",handleUploadUrl:"/api/audio-upload"});
+   status("Saving the recording to the selected poem…");
+   const saved=await api("/api/poem-audio",{method:"POST",body:JSON.stringify({poemId,url:blob.url,pathname:blob.pathname,contentType:blob.contentType||file.type,size:file.size})});
+   const existing=audioData.audios.findIndex(x=>x.poemId===poemId);
+   const poem=poemData.poems.find(x=>x.id===poemId);
+   const item={...saved.audio,poemTitle:poem?poem.title:"Published poem"};
+   if(existing>=0)audioData.audios.splice(existing,1,item);else audioData.audios.unshift(item);
+   form.reset();render();status("Audio reading published. It will now appear on the poem page.");
+  }catch(e){status(e.message||"Audio upload failed. Please try again.",true)}
+ };
+ render();
+}
+
 async function website(){
  const keys={homeTitle:"Browser title",siteDescription:"SEO description",homeHeadline:"Homepage headline",poetryHeadline:"Poetry page heading",poetryCopy:"Poetry page introduction",journalHeadline:"Journal page heading",journalCopy:"Journal page introduction",homeCopy:"Homepage introduction",introHeading:"Writer section heading",introCopy:"Writer section text",aboutHeadline:"About page heading",aboutCopy:"About page introduction",aboutStoryHeading:"About story heading",aboutStory1:"About story paragraph 1",aboutStory2:"About story paragraph 2",instagram:"Instagram URL",tiktok:"TikTok URL",writerPhoto:"Homepage portrait image URL",aboutPhoto1:"About gallery image 1 URL",aboutPhoto2:"About gallery image 2 URL",aboutPhoto3:"About gallery image 3 URL",featuredPoemSlug:"Featured poem URL slug"};
  $("page-content").innerHTML=pageIntro("Shape the public pages.","Edit homepage and About-page wording, social links, SEO details and photographs. Leave a field empty to keep the current website wording.")+`<form id="settings-form" class="form-card"><div class="notice">For image fields, first upload a picture in Media library, copy its URL, then paste it into the matching field below. Existing photos remain in place until you save a replacement.</div><div class="form-grid">${Object.entries(keys).map(([k,label])=>`<label class="field ${["homeCopy","introCopy","aboutCopy","aboutStory1","aboutStory2","siteDescription","homeHeadline","introHeading","aboutHeadline","aboutStoryHeading","poetryHeadline","journalHeadline","poetryCopy","journalCopy"].includes(k)?"full":""}"><span>${label}</span>${["homeCopy","introCopy","aboutCopy","aboutStory1","aboutStory2","siteDescription","homeHeadline","introHeading","aboutHeadline","aboutStoryHeading","poetryHeadline","journalHeadline","poetryCopy","journalCopy"].includes(k)?`<textarea id="${k}" rows="3"></textarea>`:`<input id="${k}" ${"type=text"}>`}</label>`).join("")}</div><div class="actions"><button class="primary" type="submit">Save website changes</button><a class="secondary" href="/admin/media.html">Open media library</a></div><p id="status" class="status"></p></form>`;
  const d=await api("/api/site-content");Object.keys(keys).forEach(k=>$(k).value=d.content[k]||"");
  $("settings-form").onsubmit=async e=>{e.preventDefault();status("Saving website settings…");const content={};Object.keys(keys).forEach(k=>content[k]=$(k).value.trim());try{await api("/api/site-content",{method:"PUT",body:JSON.stringify({content})});status("Website settings saved. Refresh the public pages to see the changes.")}catch(e){status(e.message,true)}};
 }
-(async()=>{try{await api("/api/session");shell();if(page==="dashboard")await dashboard();else if(page==="poems")await writing("poem");else if(page==="journal")await writing("journal");else if(page==="media")await media();else if(page==="website")await website();else if(page==="readers")await readers()}catch(e){location.href="/admin.html"}})();
+(async()=>{try{await api("/api/session");shell();if(page==="dashboard")await dashboard();else if(page==="poems")await writing("poem");else if(page==="audio")await audio();else if(page==="journal")await writing("journal");else if(page==="media")await media();else if(page==="website")await website();else if(page==="readers")await readers()}catch(e){location.href="/admin.html"}})();
