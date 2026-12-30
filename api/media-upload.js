@@ -9,7 +9,7 @@ module.exports=async function(req,res){
    body:req.body,request:req,
    onBeforeGenerateToken:async(pathname)=>{
     const path=String(pathname).toLowerCase();
-    if(path.startsWith("julietwrites-audio/")){
+    if(path.startsWith("julietwrites-audio/")||path.startsWith("julietwrites-journal-audio/")){
       if(!/\.(mp3|m4a|wav|ogg|webm|aac)$/i.test(path))throw new Error("Choose an MP3, M4A, WAV, OGG, WebM or AAC file.");
       return {allowedContentTypes:["audio/mpeg","audio/mp4","audio/aac","audio/wav","audio/x-wav","audio/ogg","audio/webm","audio/x-m4a"],maximumSizeInBytes:25*1024*1024,addRandomSuffix:true};
     }
