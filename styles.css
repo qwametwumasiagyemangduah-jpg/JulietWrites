@@ -337,3 +337,21 @@ a:focus-visible,button:focus-visible{outline:2px solid #e6bd78;outline-offset:4p
 .jw-admin-audio-row small{display:block;color:var(--muted);overflow-wrap:anywhere;margin-bottom:12px}
 .jw-admin-audio-row audio{display:block;width:min(100%,440px);height:38px}
 @media(max-width:560px){.jw-poem-audio{padding:17px}.jw-admin-audio-row{align-items:flex-start;flex-direction:column}.jw-admin-audio-row .row-actions{width:100%}.jw-admin-audio-row .row-actions button{flex:1}}
+
+
+/* Journal cards and full reading tools */
+.journal-card{position:relative;display:block;padding-bottom:68px}
+.journal-card-main{display:block;color:inherit;text-decoration:none}
+.journal-card-main:hover{color:inherit}
+.journal-card-main h2{margin-top:14px}
+.journal-card .jw-save-card{left:24px;bottom:20px}
+.journal-detail{max-width:860px;margin:0 auto;padding:clamp(28px,6vw,72px);border:1px solid rgba(212,157,196,.24);background:linear-gradient(145deg,rgba(111,76,133,.18),rgba(39,29,44,.94) 58%,rgba(121,66,91,.12));box-shadow:0 24px 60px rgba(0,0,0,.2);position:relative;isolation:isolate;overflow:hidden}
+.journal-detail::before{content:"Juliet Writes";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-28deg);font:italic clamp(3.5rem,12vw,8rem) 'Playfair Display',Georgia,serif;white-space:nowrap;color:rgba(230,189,120,.065);pointer-events:none}
+.journal-detail-title{font:400 clamp(2.2rem,5vw,3.6rem)/1.15 'Playfair Display',Georgia,serif;margin:20px 0 12px;color:var(--text)}
+.journal-detail-body{font:400 18px/1.95 'DM Sans',sans-serif;color:#e6d9e5;white-space:pre-wrap;overflow-wrap:anywhere;margin:30px 0 38px}
+.journal-detail .journal-date{display:block;margin-top:10px}
+.journal-detail .jw-poem-audio{margin-top:20px}
+.journal-detail .reader-engagement{margin-top:36px}
+.journal-detail .jw-reader-toolbar{margin-top:24px}
+.journal-detail .jw-reader-toolbar .jw-tool-button{border-radius:2px}
+@media(max-width:760px){.journal-detail{margin:0 5%;padding:24px 19px}.journal-detail-title{font-size:2.15rem}.journal-detail-body{line-height:1.85}.journal-card .jw-save-card{left:18px;bottom:16px}}
