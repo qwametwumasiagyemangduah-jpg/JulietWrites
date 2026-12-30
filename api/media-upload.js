@@ -8,8 +8,12 @@ module.exports=async function(req,res){
   const jsonResponse=await handleUpload({
    body:req.body,request:req,
    onBeforeGenerateToken:async(pathname)=>{
-    const ext=String(pathname).toLowerCase();
-    if(!/\.(png|jpe?g|webp|gif)$/i.test(ext))throw new Error("Only image files are allowed.");
+    const path=String(pathname).toLowerCase();
+    if(path.startsWith("julietwrites-audio/")){
+      if(!/\.(mp3|m4a|wav|ogg|webm|aac)$/i.test(path))throw new Error("Choose an MP3, M4A, WAV, OGG, WebM or AAC file.");
+      return {allowedContentTypes:["audio/mpeg","audio/mp4","audio/aac","audio/wav","audio/x-wav","audio/ogg","audio/webm","audio/x-m4a"],maximumSizeInBytes:25*1024*1024,addRandomSuffix:true};
+    }
+    if(!path.startsWith("julietwrites/")||!/\.(png|jpe?g|webp|gif)$/i.test(path))throw new Error("Only supported Juliet Writes media files are allowed.");
     return {allowedContentTypes:["image/jpeg","image/png","image/webp","image/gif"],maximumSizeInBytes:8*1024*1024,addRandomSuffix:true};
    },
    onUploadCompleted:async()=>{}
