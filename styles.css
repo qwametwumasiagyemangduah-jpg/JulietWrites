@@ -128,3 +128,15 @@
 .poem-detail .poem-card::before{content:"Juliet Writes";position:absolute;z-index:0;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-28deg);font-family:'Playfair Display',Georgia,serif;font-size:clamp(3.5rem,12vw,8rem);font-weight:400;font-style:italic;letter-spacing:-.055em;white-space:nowrap;color:rgba(185,162,122,.075);pointer-events:none;user-select:none}
 .poem-detail .poem-card>*{position:relative;z-index:1}
 @media(max-width:600px){.poem-detail .poem-card::before{font-size:clamp(3rem,14vw,5.5rem)}}
+
+
+/* Social profile icon buttons — shared visual language with Gospel's personal site */
+.footer-social{display:flex;align-items:center;gap:14px;margin-top:24px;color:var(--muted);font-size:.76rem}
+.footer-social>span{margin-right:5px;font-size:.63rem;letter-spacing:.16em;color:var(--gold)}
+.footer-social .social-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--gold);transition:transform .25s ease,color .25s ease,border-color .25s ease,background .25s ease}
+.footer-social .social-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.footer-social .social-icon[aria-label="YouTube"] svg{fill:currentColor;stroke:none}
+.footer-social .social-icon[aria-label="YouTube"] svg path{fill:currentColor}
+.footer-social .social-icon[aria-label="TikTok"] svg{fill:currentColor;stroke:none}
+.footer-social .social-icon:hover{transform:translateY(-3px);color:var(--text);border-color:var(--gold);background:rgba(185,162,122,.08)}
+@media(max-width:760px){.footer-social{gap:12px;flex-wrap:wrap}.footer-social>span{width:100%;margin-bottom:3px}.footer-social .social-icon{width:40px;height:40px}}
