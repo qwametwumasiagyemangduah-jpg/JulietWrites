@@ -359,3 +359,10 @@ a:focus-visible,button:focus-visible{outline:2px solid #e6bd78;outline-offset:4p
 .jw-reading-mode .journal-detail-body{line-height:2.25}
 .journal-detail .jw-poem-audio audio{width:100%;max-width:560px}
 .journal-detail .reader-response-form textarea{min-height:130px}
+
+
+/* Journal reading view: restore the original open editorial layout while retaining reader tools. */
+.journal-detail{max-width:820px;margin:0 auto;padding:30px 0;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;}
+.journal-detail::before{display:none!important;}
+.journal-detail .reader-engagement{background:linear-gradient(145deg,#2a2032,#211827);border:1px solid rgba(212,157,196,.24);}
+@media(max-width:760px){.journal-detail{margin:0 6%;padding:10px 0;}}
