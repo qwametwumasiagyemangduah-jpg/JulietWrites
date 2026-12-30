@@ -324,3 +324,16 @@ a:focus-visible,button:focus-visible{outline:2px solid #e6bd78;outline-offset:4p
  .jw-home-library{padding:65px 6%}
 }
 @media(prefers-reduced-motion:reduce){.jw-reader-notice{transition:none}}
+
+
+/* Juliet Writes audio readings */
+.jw-poem-audio{margin:26px 0 30px;padding:20px 22px;border:1px solid rgba(212,157,196,.25);background:linear-gradient(125deg,rgba(118,85,143,.15),rgba(212,126,157,.09))}
+.jw-poem-audio h3{font:400 1.25rem var(--serif);margin:8px 0 5px;color:var(--text)}
+.jw-poem-audio p{margin:0 0 14px;color:var(--muted);font-size:.82rem}
+.jw-poem-audio audio{display:block;width:100%;max-width:560px;height:42px;accent-color:#a56c9d}
+.jw-admin-audio-row{display:flex;justify-content:space-between;align-items:center;gap:18px;border-top:1px solid var(--line);padding:18px 0}
+.jw-admin-audio-row>div:first-child{min-width:0;flex:1}
+.jw-admin-audio-row h3{font:400 1.1rem var(--serif);margin:0 0 5px}
+.jw-admin-audio-row small{display:block;color:var(--muted);overflow-wrap:anywhere;margin-bottom:12px}
+.jw-admin-audio-row audio{display:block;width:min(100%,440px);height:38px}
+@media(max-width:560px){.jw-poem-audio{padding:17px}.jw-admin-audio-row{align-items:flex-start;flex-direction:column}.jw-admin-audio-row .row-actions{width:100%}.jw-admin-audio-row .row-actions button{flex:1}}
