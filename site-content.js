@@ -18,6 +18,6 @@
    const ps=document.querySelectorAll(".intro-text p");if(ps[0]&&content.aboutStory1)ps[0].textContent=content.aboutStory1;if(ps[1]&&content.aboutStory2)ps[1].textContent=content.aboutStory2;
    const imgs=document.querySelectorAll(".portrait-grid img");["aboutPhoto1","aboutPhoto2","aboutPhoto3"].forEach((k,i)=>{if(imgs[i]&&content[k])imgs[i].src=content[k]});
   }
-  document.querySelectorAll(".footer-social a").forEach(a=>{const n=a.textContent.trim().toLowerCase();if(n==="instagram"&&content.instagram)a.href=content.instagram;if(n==="tiktok"&&content.tiktok)a.href=content.tiktok});
+  document.querySelectorAll(".footer-social a").forEach(a=>{const n=(a.getAttribute("aria-label")||a.textContent||"").trim().toLowerCase();if(n==="instagram"&&content.instagram)a.href=content.instagram;if(n==="tiktok"&&content.tiktok)a.href=content.tiktok});
  }catch(e){console.warn("Website content could not be loaded.",e)}
 })();
