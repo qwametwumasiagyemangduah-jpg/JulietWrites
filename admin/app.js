@@ -10,7 +10,7 @@ function shell(){root.innerHTML=`<div class="layout"><aside class="sidebar"><a c
 function status(msg,error=false){const el=$("status");if(el){el.textContent=msg;el.classList.toggle("error",error)}}
 function pageIntro(title,desc){return `<div class="page-intro"><p class="eyebrow">JULIET WRITES OWNER SPACE</p><h1>${title}</h1><p class="muted">${desc}</p></div>`}
 async function dashboard(){
- const [poems,journal,eng,media,audio]=await Promise.all([api("/api/poems?manage=1"),api("/api/journal?manage=1"),api("/api/engagement?manage=1"),api("/api/media"),api("/api/poem-audio?manage=1")]);
+ const [poems,journal,eng,media,audio]=await Promise.all([api("/api/poems?manage=1"),api("/api/journal?manage=1"),api("/api/engagement?manage=1"),api("/api/media"),api("/api/poems?audioManage=1")]);
  $("page-content").innerHTML=pageIntro("A home for everything.","Manage Juliet's writing, photographs, website pages and readers from one place.")+`<div class="grid"><div class="card"><p>Published poems</p><div class="metric">${poems.poems.length}</div><a href="/admin/poems.html">Manage poetry →</a></div><div class="card"><p>Audio readings</p><div class="metric">${audio.audios.length}</div><a href="/admin/audio.html">Upload and manage readings →</a></div><div class="card"><p>Journal entries</p><div class="metric">${journal.entries.length}</div><a href="/admin/journal.html">Manage journal →</a></div><div class="card"><p>Reader likes</p><div class="metric">${eng.summary.likes}</div><p>${eng.summary.pending} reflections awaiting review</p></div><div class="card"><p>Media files</p><div class="metric">${media.blobs.length}</div><a href="/admin/media.html">Open media library →</a></div><div class="card"><p>Website content</p><div class="metric">Edit</div><a href="/admin/website.html">Update pages and images →</a></div><div class="card"><p>Reader community</p><div class="metric">${eng.summary.approved}</div><a href="/admin/readers.html">Moderate reflections →</a></div></div><div class="notice">Changes to poems and journal entries publish through the live database. Website text and image assignments are saved separately and appear on the public pages.</div>`;
 }
 function itemRow(title,sub,buttons){return `<div class="row"><div><h3>${esc(title)}</h3><small>${esc(sub)}</small></div><div class="row-actions">${buttons}</div></div>`}
@@ -55,11 +55,11 @@ async function audio(){
  const select=$("audio-poem"),form=$("audio-form"),holder=$("audio-list");
  const poemData=await api("/api/poems?manage=1");
  select.innerHTML='<option value="">Choose a poem…</option>'+poemData.poems.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
- const audioData=await api("/api/poem-audio?manage=1");
+ const audioData=await api("/api/poems?audioManage=1");
  function render(){
   const rows=audioData.audios;
   holder.innerHTML=rows.length?rows.map(x=>'<article class="jw-admin-audio-row"><div><h3>'+esc(x.poemTitle||"Published poem")+'</h3><small>'+esc(x.pathname)+' · '+(Number(x.size)/1024/1024).toFixed(1)+' MB</small><audio controls preload="none" src="'+esc(x.url)+'"></audio></div><div class="row-actions"><button class="delete" data-remove-audio="'+esc(x.id)+'">Remove</button></div></article>').join(""):'<p class="hint">No audio readings have been uploaded yet.</p>';
-  holder.querySelectorAll("[data-remove-audio]").forEach(b=>b.onclick=async()=>{if(!confirm("Remove this audio reading from the poem?"))return;try{await api("/api/poem-audio",{method:"DELETE",body:JSON.stringify({id:b.dataset.removeAudio})});const i=audioData.audios.findIndex(x=>x.id===b.dataset.removeAudio);if(i>=0)audioData.audios.splice(i,1);render();status("Audio reading removed.")}catch(e){status(e.message,true)}});
+  holder.querySelectorAll("[data-remove-audio]").forEach(b=>b.onclick=async()=>{if(!confirm("Remove this audio reading from the poem?"))return;try{await api("/api/poems",{method:"DELETE",body:JSON.stringify({type:"audio",id:b.dataset.removeAudio})});const i=audioData.audios.findIndex(x=>x.id===b.dataset.removeAudio);if(i>=0)audioData.audios.splice(i,1);render();status("Audio reading removed.")}catch(e){status(e.message,true)}});
  }
  form.onsubmit=async e=>{
   e.preventDefault();const poemId=select.value,file=$("audio-file").files[0];if(!poemId||!file)return;
@@ -68,9 +68,9 @@ async function audio(){
   status("Uploading audio…");
   try{
    const {upload}=await import("https://esm.sh/@vercel/blob@1.1.1/client");
-   const blob=await upload("julietwrites-audio/"+file.name,file,{access:"public",handleUploadUrl:"/api/audio-upload"});
+   const blob=await upload("julietwrites-audio/"+file.name,file,{access:"public",handleUploadUrl:"/api/media-upload"});
    status("Saving the recording to the selected poem…");
-   const saved=await api("/api/poem-audio",{method:"POST",body:JSON.stringify({poemId,url:blob.url,pathname:blob.pathname,contentType:blob.contentType||file.type,size:file.size})});
+   const saved=await api("/api/poems",{method:"POST",body:JSON.stringify({type:"audio",poemId,url:blob.url,pathname:blob.pathname,contentType:blob.contentType||file.type,size:file.size})});
    const existing=audioData.audios.findIndex(x=>x.poemId===poemId);
    const poem=poemData.poems.find(x=>x.id===poemId);
    const item={...saved.audio,poemTitle:poem?poem.title:"Published poem"};
