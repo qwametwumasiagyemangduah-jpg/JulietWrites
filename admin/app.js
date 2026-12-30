@@ -45,37 +45,40 @@ async function media(){
 }
 
 async function audio(){
- $("page-content").innerHTML=pageIntro("Let the poems be heard.","Upload Juliet's own voice reading a poem. Each recording will appear on that poem's public page with a simple audio player.")+
+ $("page-content").innerHTML=pageIntro("Let the writing be heard.","Upload Juliet's own voice reading a poem or journal entry. Each recording will appear on its public reading page.")+
  '<section class="form-card"><h2 class="section-title">Add an audio reading</h2><form id="audio-form">'+
- '<label class="field"><span>Choose a published poem</span><select id="audio-poem" required><option value="">Loading poems…</option></select></label>'+
+ '<label class="field"><span>Writing type</span><select id="audio-kind"><option value="poem">Poem</option><option value="journal">Journal entry</option></select></label>'+
+ '<label class="field"><span>Choose a published piece</span><select id="audio-writing" required><option value="">Loading published writing…</option></select></label>'+
  '<label class="field"><span>Audio recording · MP3, M4A, WAV, OGG, WebM or AAC · 25 MB max</span><input id="audio-file" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/x-wav,audio/ogg,audio/webm,audio/x-m4a,.mp3,.m4a,.wav,.ogg,.webm,.aac" required></label>'+
- '<div class="notice">Tip: record in a quiet room, speak naturally and leave a little silence at the beginning and end. The recording will be public on the selected poem page.</div>'+
+ '<div class="notice">The recording will be publicly playable on the selected poem or journal entry page. Uploading a replacement will replace its previous recording.</div>'+
  '<div class="actions"><button class="primary" type="submit">Upload and publish reading ↗</button></div><p id="status" class="status" role="status" aria-live="polite"></p></form></section>'+
  '<section class="form-card"><h2 class="section-title">Published audio readings</h2><div id="audio-list" class="hint">Loading…</div></section>';
- const select=$("audio-poem"),form=$("audio-form"),holder=$("audio-list");
- const poemData=await api("/api/poems?manage=1");
- select.innerHTML='<option value="">Choose a poem…</option>'+poemData.poems.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
- const audioData=await api("/api/poems?audioManage=1");
+ const kind=$("audio-kind"),select=$("audio-writing"),form=$("audio-form"),holder=$("audio-list");
+ const [poemData,journalData,poemAudio,journalAudio]=await Promise.all([api("/api/poems?manage=1"),api("/api/journal?manage=1"),api("/api/poems?audioManage=1"),api("/api/journal?audioManage=1")]);
+ const all={poem:poemData.poems,journal:journalData.entries};
+ const audios=[...poemAudio.audios.map(x=>({...x,kind:"poem",label:x.poemTitle||"Poem"})),...journalAudio.audios.map(x=>({...x,kind:"journal",label:x.journalTitle||"Journal entry"}))];
+ function fillOptions(){const rows=all[kind.value]||[];select.innerHTML='<option value="">Choose a '+(kind.value==="poem"?"poem":"journal entry")+'…</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");}
+ kind.addEventListener("change",fillOptions);fillOptions();
  function render(){
-  const rows=audioData.audios;
-  holder.innerHTML=rows.length?rows.map(x=>'<article class="jw-admin-audio-row"><div><h3>'+esc(x.poemTitle||"Published poem")+'</h3><small>'+esc(x.pathname)+' · '+(Number(x.size)/1024/1024).toFixed(1)+' MB</small><audio controls preload="none" src="'+esc(x.url)+'"></audio></div><div class="row-actions"><button class="delete" data-remove-audio="'+esc(x.id)+'">Remove</button></div></article>').join(""):'<p class="hint">No audio readings have been uploaded yet.</p>';
-  holder.querySelectorAll("[data-remove-audio]").forEach(b=>b.onclick=async()=>{if(!confirm("Remove this audio reading from the poem?"))return;try{await api("/api/poems",{method:"DELETE",body:JSON.stringify({type:"audio",id:b.dataset.removeAudio})});const i=audioData.audios.findIndex(x=>x.id===b.dataset.removeAudio);if(i>=0)audioData.audios.splice(i,1);render();status("Audio reading removed.")}catch(e){status(e.message,true)}});
+  holder.innerHTML=audios.length?audios.map(x=>'<article class="jw-admin-audio-row"><div><h3>'+esc(x.label)+'</h3><small>'+(x.kind==="poem"?"Poem":"Journal")+' · '+esc(x.pathname)+' · '+(Number(x.size)/1024/1024).toFixed(1)+' MB</small><audio controls preload="none" src="'+esc(x.url)+'"></audio></div><div class="row-actions"><button class="delete" data-kind="'+x.kind+'" data-remove-audio="'+esc(x.id)+'">Remove</button></div></article>').join(""):'<p class="hint">No audio readings have been uploaded yet.</p>';
+  holder.querySelectorAll("[data-remove-audio]").forEach(b=>b.onclick=async()=>{if(!confirm("Remove this audio reading?"))return;const endpoint=b.dataset.kind==="poem"?"/api/poems":"/api/journal";try{await api(endpoint,{method:"DELETE",body:JSON.stringify({type:"audio",id:b.dataset.removeAudio})});const i=audios.findIndex(x=>x.id===b.dataset.removeAudio&&x.kind===b.dataset.kind);if(i>=0)audios.splice(i,1);render();status("Audio reading removed.")}catch(e){status(e.message,true)}});
  }
  form.onsubmit=async e=>{
-  e.preventDefault();const poemId=select.value,file=$("audio-file").files[0];if(!poemId||!file)return;
+  e.preventDefault();const type=kind.value,id=select.value,file=$("audio-file").files[0];if(!id||!file)return;
   if(file.size>25*1024*1024){status("Choose an audio file smaller than 25 MB.",true);return}
   if(!/^audio\//i.test(file.type)){status("Choose a supported audio recording.",true);return}
   status("Uploading audio…");
   try{
    const {upload}=await import("https://esm.sh/@vercel/blob@1.1.1/client");
-   const blob=await upload("julietwrites-audio/"+file.name,file,{access:"public",handleUploadUrl:"/api/media-upload"});
-   status("Saving the recording to the selected poem…");
-   const saved=await api("/api/poems",{method:"POST",body:JSON.stringify({type:"audio",poemId,url:blob.url,pathname:blob.pathname,contentType:blob.contentType||file.type,size:file.size})});
-   const existing=audioData.audios.findIndex(x=>x.poemId===poemId);
-   const poem=poemData.poems.find(x=>x.id===poemId);
-   const item={...saved.audio,poemTitle:poem?poem.title:"Published poem"};
-   if(existing>=0)audioData.audios.splice(existing,1,item);else audioData.audios.unshift(item);
-   form.reset();render();status("Audio reading published. It will now appear on the poem page.");
+   const prefix=type==="poem"?"julietwrites-audio/":"julietwrites-journal-audio/";
+   const blob=await upload(prefix+file.name,file,{access:"public",handleUploadUrl:"/api/media-upload"});
+   status("Saving the recording…");
+   const endpoint=type==="poem"?"/api/poems":"/api/journal",field=type==="poem"?"poemId":"journalId";
+   const saved=await api(endpoint,{method:"POST",body:JSON.stringify({type:"audio",[field]:id,url:blob.url,pathname:blob.pathname,contentType:blob.contentType||file.type,size:file.size})});
+   const writing=all[type].find(x=>x.id===id),existing=audios.findIndex(x=>x.kind===type&&x[type==="poem"?"poemId":"journalId"]===id);
+   const item={...saved.audio,kind:type,label:writing?writing.title:(type==="poem"?"Poem":"Journal entry")};
+   if(existing>=0)audios.splice(existing,1,item);else audios.unshift(item);
+   form.reset();kind.value=type;fillOptions();render();status("Audio reading published. It will now appear on the selected page.");
   }catch(e){status(e.message||"Audio upload failed. Please try again.",true)}
  };
  render();
