@@ -55,8 +55,9 @@ async function setupDetail(entry){
  const date=safeText("time",dateLabel(entry.createdAt),"journal-date");
  const toolbar=document.createElement("div");toolbar.className="jw-reader-toolbar";toolbar.setAttribute("aria-label","Journal reading tools");
  const save=button(isSaved(key)?"♥ Saved":"♡ Save","jw-tool-button"+(isSaved(key)?" is-saved":""),()=>saveEntry(item));save.dataset.jwSave="1";save.dataset.jwKey=key;save.setAttribute("aria-pressed",String(isSaved(key)));
- const listen=button("▶ Listen","jw-tool-button",()=>{if(!("speechSynthesis"in window)){notice("Read-aloud is not supported by this browser.");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(entry.title+". "+entry.content);u.rate=.88;u.onstart=()=>listen.textContent="Ⅱ Listening";u.onend=()=>listen.textContent="▶ Listen";speechSynthesis.speak(u)});
- const pause=button("Ⅱ Stop","jw-tool-button",()=>{if(window.speechSynthesis)speechSynthesis.cancel();listen.textContent="▶ Listen"});
+ let journalUtterance=null;
+ const listen=button("▶ Listen","jw-tool-button",()=>{if(!("speechSynthesis"in window)){notice("Read-aloud is not supported by this browser.");return}if(speechSynthesis.paused){speechSynthesis.resume();listen.textContent="Ⅱ Listening";return}speechSynthesis.cancel();journalUtterance=new SpeechSynthesisUtterance(entry.title+". "+entry.content);journalUtterance.rate=.76;journalUtterance.pitch=.92;journalUtterance.volume=.82;journalUtterance.onstart=()=>listen.textContent="Ⅱ Listening";journalUtterance.onend=()=>listen.textContent="▶ Listen";journalUtterance.onerror=()=>listen.textContent="▶ Listen";speechSynthesis.speak(journalUtterance)});
+ const pause=button("Ⅱ Pause","jw-tool-button",()=>{if(window.speechSynthesis){if(speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();listen.textContent="▶ Resume"}else if(speechSynthesis.paused){speechSynthesis.cancel();listen.textContent="▶ Listen"}}});
  let font=Number(localStorage.getItem("jw_journal_font_size")||18);
  const body=safeText("p",entry.content,"journal-detail-body");body.style.whiteSpace="pre-wrap";body.style.fontSize=font+"px";
  const fontChange=delta=>{font=Math.max(14,Math.min(26,font+delta));body.style.fontSize=font+"px";try{localStorage.setItem("jw_journal_font_size",String(font))}catch(_){}};
