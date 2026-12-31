@@ -1,32 +1,92 @@
+const { neon } = require("@neondatabase/serverless");
+const seedPoems = require("../data/poems.json");
+
 const SITE = "https://julietwrites.vercel.app";
-const RAW_POEMS = "https://raw.githubusercontent.com/qwametwumasiagyemangduah-jpg/JulietWrites/main/data/poems.json";
+
 function xml(value) {
-  return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 }
+
+function dateOnly(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10);
+}
+
+function urlEntry(path, options = {}) {
+  const lastmod = dateOnly(options.lastmod);
+  return "<url><loc>" + xml(SITE + path) + "</loc>" +
+    (lastmod ? "<lastmod>" + lastmod + "</lastmod>" : "") +
+    "<changefreq>" + (options.changefreq || "weekly") + "</changefreq>" +
+    "<priority>" + (options.priority || "0.7") + "</priority></url>";
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).send("Method not allowed.");
+
   try {
-    const response = await fetch(RAW_POEMS, { headers: { "Accept": "application/json" } });
-    if (!response.ok) throw new Error("Could not load poems for sitemap.");
-    const poems = await response.json();
-    const fixed = [
-      { path: "/", priority: "1.0", freq: "weekly" },
-      { path: "/poems", priority: "0.9", freq: "weekly" },
-      { path: "/journal", priority: "0.7", freq: "weekly" },
-      { path: "/about", priority: "0.8", freq: "monthly" }
+    const databaseUrl = process.env.DATABASE_URL ||
+      process.env.POSTGRES_URL ||
+      process.env.POSTGRES_URL_NON_POOLING;
+
+    if (!databaseUrl) throw new Error("The poetry database is not configured.");
+
+    const db = neon(databaseUrl);
+
+    // Keep the sitemap aligned with the same table used by the publishing API.
+    await db`CREATE TABLE IF NOT EXISTS published_poems (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL,
+      title VARCHAR(120) NOT NULL,
+      content TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL,
+      updated_at TIMESTAMPTZ
+    )`;
+
+    // Preserve the original poems on a fresh database without overwriting published work.
+    for (const poem of seedPoems) {
+      await db`INSERT INTO published_poems (id, slug, title, content, created_at)
+        VALUES (${poem.id}, ${poem.slug || poem.id}, ${poem.title}, ${poem.content}, ${poem.createdAt})
+        ON CONFLICT (id) DO NOTHING`;
+    }
+
+    const poems = await db`SELECT slug, id, created_at AS "createdAt",
+      updated_at AS "updatedAt"
+      FROM published_poems
+      ORDER BY created_at DESC`;
+
+    const entries = [
+      urlEntry("/", { priority: "1.0", changefreq: "weekly" }),
+      urlEntry("/poems", { priority: "0.9", changefreq: "daily" }),
+      urlEntry("/journal", { priority: "0.7", changefreq: "weekly" }),
+      urlEntry("/about", { priority: "0.8", changefreq: "monthly" })
     ];
-    const entries = fixed.map(item => '<url><loc>' + SITE + item.path + '</loc><changefreq>' + item.freq + '</changefreq><priority>' + item.priority + '</priority></url>');
-    for (const poem of Array.isArray(poems) ? poems : []) {
+
+    for (const poem of poems) {
       const slug = poem.slug || poem.id;
       if (!slug) continue;
-      const lastmodValue = poem.updatedAt || poem.createdAt;
-      const parsedLastmod = lastmodValue ? new Date(lastmodValue) : null;
-      const lastmod = parsedLastmod && !Number.isNaN(parsedLastmod.getTime()) ? parsedLastmod.toISOString().slice(0, 10) : "";
-      entries.push('<url><loc>' + SITE + '/poem/' + encodeURIComponent(slug) + '</loc>' + (lastmod ? '<lastmod>' + xml(lastmod) + '</lastmod>' : '') + '<changefreq>monthly</changefreq><priority>0.7</priority></url>');
+      entries.push(urlEntry("/poem/" + encodeURIComponent(slug), {
+        lastmod: poem.updatedAt || poem.createdAt,
+        priority: "0.8",
+        changefreq: "monthly"
+      }));
     }
+
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600");
-    return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + entries.join("") + '</urlset>');
+    res.setHeader("X-Content-Type-Options", "nosniff");
+
+    return res.status(200).send(
+      '<?xml version="1.0" encoding="UTF-8"?>\\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      entries.join("") +
+      "</urlset>"
+    );
   } catch (error) {
     console.error("JulietWrites sitemap:", error);
     res.setHeader("Cache-Control", "no-store");
