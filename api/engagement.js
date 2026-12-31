@@ -53,13 +53,15 @@ module.exports = async function handler(req, res) {
     if (req.method === "GET") {
       if (manage) {
         if (!hasSession(req)) return res.status(401).json({error:"Please sign in again."});
-        const [pending, approved, likes, rows] = await Promise.all([
+        const [pending, approved, likes, totalResponses, rows, topPoems] = await Promise.all([
           db`SELECT COUNT(*)::int AS count FROM reader_responses WHERE status='pending'`,
           db`SELECT COUNT(*)::int AS count FROM reader_responses WHERE status='approved'`,
           db`SELECT COUNT(*)::int AS count FROM poem_likes`,
-          db`SELECT id, poem_id AS "poemId", display_name AS "displayName", reflection, status, created_at AS "createdAt" FROM reader_responses ORDER BY created_at DESC LIMIT 150`
+          db`SELECT COUNT(*)::int AS count FROM reader_responses`,
+          db`SELECT r.id, r.poem_id AS "poemId", COALESCE(p.title, 'Untitled writing') AS "poemTitle", r.display_name AS "displayName", r.reflection, r.status, r.created_at AS "createdAt" FROM reader_responses r LEFT JOIN published_poems p ON p.id=r.poem_id ORDER BY r.created_at DESC LIMIT 150`,
+          db`SELECT p.id, p.title, COUNT(DISTINCT l.id)::int AS likes, COUNT(DISTINCT r.id)::int AS reflections FROM published_poems p LEFT JOIN poem_likes l ON l.poem_id=p.id LEFT JOIN reader_responses r ON r.poem_id=p.id GROUP BY p.id,p.title ORDER BY COUNT(DISTINCT l.id) DESC, COUNT(DISTINCT r.id) DESC, p.title ASC LIMIT 6`
         ]);
-        return res.status(200).json({summary:{pending:pending[0].count,approved:approved[0].count,likes:likes[0].count},responses:rows});
+        return res.status(200).json({summary:{pending:pending[0].count,approved:approved[0].count,likes:likes[0].count,totalResponses:totalResponses[0].count},responses:rows,topPoems});
       }
       const poemId = clean(req.query && req.query.poemId, 120);
       if (!poemId) return res.status(400).json({error:"A poem identifier is required."});
