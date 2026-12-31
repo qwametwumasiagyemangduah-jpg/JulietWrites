@@ -13,7 +13,7 @@
   const latest=poems.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0))[0];
   title.textContent=latest.title||"Featured poem";
   const lines=String(latest.content||"").trim().split(/\r?\n/).filter(Boolean);
-  excerpt.textContent=lines.slice(0,6).join("\n");
+  excerpt.textContent=lines.slice(0,4).join("\n");
   link.href="/poem/"+encodeURIComponent(latest.slug||latest.id);
  }catch(error){console.warn("Featured poem could not be refreshed:",error)}
 })();
