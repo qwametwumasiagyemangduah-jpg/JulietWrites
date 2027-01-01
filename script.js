@@ -96,22 +96,15 @@ const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(ent
     const list=recent().filter(x=>x.key!==key);list.unshift(item);write(STORE.recent,list.slice(0,12));
     const toolbar=document.createElement("div");toolbar.className="jw-reader-toolbar";toolbar.setAttribute("aria-label","Poem reading tools");
     const save=makeButton(isSaved(key)?"♥ Saved":"♡ Save","jw-tool-button"+(isSaved(key)?" is-saved":""),()=>toggleSaved(item));save.dataset.jwSave="1";save.dataset.jwKey=key;save.setAttribute("aria-pressed",String(isSaved(key)));
-    const listen=makeButton("▶ Listen","jw-tool-button",()=>speak());
-    const stop=makeButton("Ⅱ Pause","jw-tool-button",()=>{if(window.speechSynthesis?.speaking){window.speechSynthesis.pause();announce("Reading paused.")}});
     const larger=makeButton("A+","jw-tool-button",()=>changeFont(1));
     const smaller=makeButton("A−","jw-tool-button",()=>changeFont(-1));
     const share=makeButton("↗ Share","jw-tool-button",()=>shareItem(title,location.href));
     const mode=makeButton("◐ Reading mode","jw-tool-button",()=>{document.body.classList.toggle("jw-reading-mode");mode.classList.toggle("is-active");mode.textContent=document.body.classList.contains("jw-reading-mode")?"◑ Exit reading mode":"◐ Reading mode"});
-    toolbar.append(save,listen,stop,smaller,larger,mode,share);
+    toolbar.append(save,smaller,larger,mode,share);
     const heading=detail.querySelector("h2");if(heading)heading.insertAdjacentElement("beforebegin",toolbar);else detail.prepend(toolbar);
     const body=detail.querySelector(".poem-body");let fontSize=Number(localStorage.getItem("jw_poem_font_size")||18);
     function changeFont(delta){fontSize=Math.min(26,Math.max(14,fontSize+delta));if(body)body.style.fontSize=fontSize+"px";try{localStorage.setItem("jw_poem_font_size",String(fontSize))}catch(_){}}
     if(body){fontSize=Math.min(26,Math.max(14,fontSize));body.style.fontSize=fontSize+"px"}
-    function speak(){
-      if(!body||!("speechSynthesis"in window)){announce("Read-aloud is not supported by this browser.");return}
-      window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(title+". "+body.innerText);utterance.rate=.88;utterance.pitch=1;utterance.onstart=()=>{listen.textContent="Ⅱ Listening";};utterance.onend=()=>{listen.textContent="▶ Listen"};utterance.onerror=()=>{listen.textContent="▶ Listen";announce("Audio reading could not start.")};window.speechSynthesis.speak(utterance);
-    }
-    stop.addEventListener("click",()=>{if(window.speechSynthesis){window.speechSynthesis.cancel();listen.textContent="▶ Listen";announce("Read-aloud stopped.")}});
     const progress=document.createElement("div");progress.className="jw-reading-progress";progress.innerHTML="<span></span>";document.body.appendChild(progress);
     const updateProgress=()=>{const max=document.documentElement.scrollHeight-innerHeight;progress.firstElementChild.style.width=(max>0?Math.min(100,scrollY/max*100):0)+"%"};window.addEventListener("scroll",updateProgress,{passive:true});updateProgress();
     window.addEventListener("pagehide",()=>{if(window.speechSynthesis)window.speechSynthesis.cancel()});
