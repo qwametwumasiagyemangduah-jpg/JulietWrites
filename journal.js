@@ -55,9 +55,6 @@ async function setupDetail(entry){
  const date=safeText("time",dateLabel(entry.createdAt),"journal-date");
  const toolbar=document.createElement("div");toolbar.className="jw-reader-toolbar";toolbar.setAttribute("aria-label","Journal reading tools");
  const save=button(isSaved(key)?"♥ Saved":"♡ Save","jw-tool-button"+(isSaved(key)?" is-saved":""),()=>saveEntry(item));save.dataset.jwSave="1";save.dataset.jwKey=key;save.setAttribute("aria-pressed",String(isSaved(key)));
- let journalUtterance=null;
- const listen=button("▶ Listen","jw-tool-button",()=>{if(!("speechSynthesis"in window)){notice("Read-aloud is not supported by this browser.");return}if(speechSynthesis.paused){speechSynthesis.resume();listen.textContent="Ⅱ Listening";return}speechSynthesis.cancel();journalUtterance=new SpeechSynthesisUtterance(entry.title+". "+entry.content);journalUtterance.rate=.76;journalUtterance.pitch=.92;journalUtterance.volume=.82;journalUtterance.onstart=()=>listen.textContent="Ⅱ Listening";journalUtterance.onend=()=>listen.textContent="▶ Listen";journalUtterance.onerror=()=>listen.textContent="▶ Listen";speechSynthesis.speak(journalUtterance)});
- const pause=button("Ⅱ Pause","jw-tool-button",()=>{if(window.speechSynthesis){if(speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();listen.textContent="▶ Resume"}else if(speechSynthesis.paused){speechSynthesis.cancel();listen.textContent="▶ Listen"}}});
  let font=Number(localStorage.getItem("jw_journal_font_size")||18);
  const body=safeText("p",entry.content,"journal-detail-body");body.style.whiteSpace="pre-wrap";body.style.fontSize=font+"px";
  const fontChange=delta=>{font=Math.max(14,Math.min(26,font+delta));body.style.fontSize=font+"px";try{localStorage.setItem("jw_journal_font_size",String(font))}catch(_){}};
@@ -66,7 +63,7 @@ async function setupDetail(entry){
  const share=button("↗ Share","jw-tool-button",()=>shareEntry(entry.title,href));
  const pdf=button("↓ PDF","jw-tool-button",async()=>{pdf.disabled=true;pdf.textContent="Preparing…";try{await downloadPdf(entry)}catch(e){notice("PDF could not be created. Please try again.");console.error(e)}finally{pdf.disabled=false;pdf.textContent="↓ PDF"}});
   const txt=button("↓ Text","jw-tool-button",()=>{const content=[entry.title,entry.content,"© 2026 Juliet Asamoah. All Rights Reserved.","— Juliet Writes"].join(String.fromCharCode(10,10)),blob=new Blob([content],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(entry.title||"reflection").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
- toolbar.append(save,listen,pause,smaller,larger,mode,share,pdf,txt);
+ toolbar.append(save,smaller,larger,mode,share,pdf,txt);
  article.append(back,category,title,date,toolbar,body);
  const audioWrap=document.createElement("section");audioWrap.className="jw-poem-audio";audioWrap.innerHTML='<span class="eyebrow">LISTEN TO THIS REFLECTION</span><h3>Words, spoken aloud.</h3><p>Listen to Juliet’s own reading, when a recording is available.</p><div class="jw-audio-holder">Checking for an audio reading…</div>';article.append(audioWrap);
  try{const audioResponse=await fetch("/api/journal?audioFor="+encodeURIComponent(entry.id),{cache:"no-store"});const audioData=await audioResponse.json();const slot=audioWrap.querySelector(".jw-audio-holder");if(audioData.audio){const player=document.createElement("audio");player.controls=true;player.preload="none";player.src=audioData.audio.url;player.setAttribute("aria-label","Juliet reading "+entry.title);slot.replaceChildren(player)}else{audioWrap.hidden=true}}catch(_){audioWrap.hidden=true}
